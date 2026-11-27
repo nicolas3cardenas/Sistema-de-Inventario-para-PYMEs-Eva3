@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle Tipo de Movimiento</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Tipo de Movimiento</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+
+                <h6 class="card-title">Nombre:</h6>
+                <p class="card-text">{% if object.nombre != None and object.nombre != '' %}{{ object.nombre }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Descripción:</h6>
+                <p class="card-text">{% if object.descripcion != None and object.descripcion != '' %}{{ object.descripcion }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Habilitado:</h6>
+                <p class="card-text">{% if object.habilitado %}Sí{% else %}No{% endif %}</p>
+            </div>
+            <div class="card-footer text-body-secondary d-flex gap-2">
+                <a href="{% url 'modificar_tipo_movimiento' object.id %}" class="btn btn-secondary">Editar</a>
+                <a href="{% url 'eliminar_tipo_movimiento' object.id %}" class="btn btn-danger">Eliminar</a>
+                <a href="{% url 'listado_tipos_movimiento' %}" class="btn btn-primary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Categorías</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Categorías</h3>
+<br>
+<a href="{% url 'crear_categoria' %}" type="button" class="btn btn-primary">Agregar Categoría</a>
+<br>
+<br>
+
+<table id="categorias" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for categoria in object_list %}
+        <tr>
+            <td>{{ categoria.id }}</td>
+            <td>{% if categoria.nombre != None and categoria.nombre != '' %}{{ categoria.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if categoria.descripcion != None and categoria.descripcion != '' %}{{ categoria.descripcion }}{% else %}--{% endif %}</td>
+            <td>{% if categoria.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_categoria' categoria.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_categoria' categoria.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_categoria' categoria.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

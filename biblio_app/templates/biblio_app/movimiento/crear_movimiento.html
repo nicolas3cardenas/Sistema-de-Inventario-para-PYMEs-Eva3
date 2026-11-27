@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>{% if object %}Modificar{% else %}Crear{% endif %} Movimiento</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>{% if object %}Modificar{% else %}Agregar{% endif %} Movimiento</h3>
+<br>
+
+<form action="" method="post">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div class="row">
+        <div class="col">
+            <label for="id_producto" class="form-label">Producto:</label>
+            {{ form.producto }}
+            {% for error in form.producto.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_bodega" class="form-label">Bodega:</label>
+            {{ form.bodega }}
+            {% for error in form.bodega.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_tipo_movimiento" class="form-label">Tipo de Movimiento:</label>
+            {{ form.tipo_movimiento }}
+            {% for error in form.tipo_movimiento.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_usuario" class="form-label">Usuario:</label>
+            {{ form.usuario }}
+            {% for error in form.usuario.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_proveedor" class="form-label">Proveedor:</label>
+            {{ form.proveedor }}
+            {% for error in form.proveedor.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_cliente" class="form-label">Cliente:</label>
+            {{ form.cliente }}
+            {% for error in form.cliente.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_cantidad" class="form-label">Cantidad:</label>
+            {{ form.cantidad }}
+            {% for error in form.cantidad.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_observacion" class="form-label">Observación:</label>
+            {{ form.observacion }}
+            {% for error in form.observacion.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url 'listado_movimientos' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Clientes</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Clientes</h3>
+<br>
+<a href="{% url 'crear_cliente' %}" type="button" class="btn btn-primary">Agregar Cliente</a>
+<br>
+<br>
+
+<table id="clientes" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>RUT</th>
+        <th>Correo</th>
+        <th>Teléfono</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for cliente in object_list %}
+        <tr>
+            <td>{{ cliente.id }}</td>
+            <td>{% if cliente.nombre != None and cliente.nombre != '' %}{{ cliente.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if cliente.rut != None and cliente.rut != '' %}{{ cliente.rut }}{% else %}--{% endif %}</td>
+            <td>{% if cliente.correo != None and cliente.correo != '' %}{{ cliente.correo }}{% else %}--{% endif %}</td>
+            <td>{% if cliente.telefono != None and cliente.telefono != '' %}{{ cliente.telefono }}{% else %}--{% endif %}</td>
+            <td>{% if cliente.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_cliente' cliente.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_cliente' cliente.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_cliente' cliente.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

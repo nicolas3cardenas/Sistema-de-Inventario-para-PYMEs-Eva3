@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Inventario</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Inventario</h3>
+<br>
+<a href="{% url 'crear_inventario' %}" type="button" class="btn btn-primary">Agregar Inventario</a>
+<br>
+<br>
+
+<table id="inventarios" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Producto</th>
+        <th>Bodega</th>
+        <th>Cantidad</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for inventario in object_list %}
+        <tr>
+            <td>{{ inventario.id }}</td>
+            <td>{% if inventario.producto != None and inventario.producto != '' %}{{ inventario.producto }}{% else %}--{% endif %}</td>
+            <td>{% if inventario.bodega != None and inventario.bodega != '' %}{{ inventario.bodega }}{% else %}--{% endif %}</td>
+            <td>{% if inventario.cantidad != None and inventario.cantidad != '' %}{{ inventario.cantidad }}{% else %}--{% endif %}</td>
+            <td>{% if inventario.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_inventario' inventario.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_inventario' inventario.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_inventario' inventario.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

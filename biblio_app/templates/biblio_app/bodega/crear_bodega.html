@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>{% if object %}Modificar{% else %}Crear{% endif %} Bodega</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>{% if object %}Modificar{% else %}Agregar{% endif %} Bodega</h3>
+<br>
+
+<form action="" method="post">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div class="row">
+        <div class="col">
+            <label for="id_nombre" class="form-label">Nombre:</label>
+            {{ form.nombre }}
+            {% for error in form.nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_direccion" class="form-label">Dirección:</label>
+            {{ form.direccion }}
+            {% for error in form.direccion.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <div class="form-check">
+                {{ form.habilitado }}
+                <label for="id_habilitado" class="form-check-label">Habilitado</label>
+            </div>
+            {% for error in form.habilitado.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url 'listado_bodegas' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% endblock %}

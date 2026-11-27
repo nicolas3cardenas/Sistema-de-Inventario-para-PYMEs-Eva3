@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Eliminar Auditoría</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Eliminar Auditoría</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">¿Está seguro de eliminar la auditoría: {{ object }}?</h5>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">SI, eliminar</button>
+                    <a href="{% url 'listado_auditorias' %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+            <div class="card-footer text-body-secondary">
+                Auditoría
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

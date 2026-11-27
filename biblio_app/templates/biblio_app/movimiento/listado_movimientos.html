@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Movimientos de Inventario</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Movimientos de Inventario</h3>
+<br>
+<a href="{% url 'crear_movimiento' %}" type="button" class="btn btn-primary">Agregar Movimiento</a>
+<br>
+<br>
+
+<table id="movimientos" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Fecha Movimiento</th>
+        <th>Producto</th>
+        <th>Bodega</th>
+        <th>Tipo de Movimiento</th>
+        <th>Usuario</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for movimiento in object_list %}
+        <tr>
+            <td>{{ movimiento.id }}</td>
+            <td>{% if movimiento.fecha_movimiento %}{{ movimiento.fecha_movimiento|date:"d-m-Y H:i" }}{% else %}--{% endif %}</td>
+            <td>{% if movimiento.producto != None and movimiento.producto != '' %}{{ movimiento.producto }}{% else %}--{% endif %}</td>
+            <td>{% if movimiento.bodega != None and movimiento.bodega != '' %}{{ movimiento.bodega }}{% else %}--{% endif %}</td>
+            <td>{% if movimiento.tipo_movimiento != None and movimiento.tipo_movimiento != '' %}{{ movimiento.tipo_movimiento }}{% else %}--{% endif %}</td>
+            <td>{% if movimiento.usuario != None and movimiento.usuario != '' %}{{ movimiento.usuario }}{% else %}--{% endif %}</td>
+            <td>{% if movimiento.cantidad != None and movimiento.cantidad != '' %}{{ movimiento.cantidad }}{% else %}--{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_movimiento' movimiento.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_movimiento' movimiento.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_movimiento' movimiento.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

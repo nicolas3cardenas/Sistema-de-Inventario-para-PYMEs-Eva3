@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Productos</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Productos</h3>
+<br>
+<a href="{% url 'crear_producto' %}" type="button" class="btn btn-primary">Agregar Producto</a>
+<br>
+<br>
+
+<table id="productos" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>SKU</th>
+        <th>Nombre</th>
+        <th>Categoría</th>
+        <th>Proveedor</th>
+        <th>Precio</th>
+        <th>Stock Mínimo</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for producto in object_list %}
+        <tr>
+            <td>{{ producto.id }}</td>
+            <td>{% if producto.sku != None and producto.sku != '' %}{{ producto.sku }}{% else %}--{% endif %}</td>
+            <td>{% if producto.nombre != None and producto.nombre != '' %}{{ producto.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if producto.categoria != None and producto.categoria != '' %}{{ producto.categoria }}{% else %}--{% endif %}</td>
+            <td>{% if producto.proveedor != None and producto.proveedor != '' %}{{ producto.proveedor }}{% else %}--{% endif %}</td>
+            <td>{% if producto.precio != None and producto.precio != '' %}{{ producto.precio }}{% else %}--{% endif %}</td>
+            <td>{% if producto.stock_minimo != None and producto.stock_minimo != '' %}{{ producto.stock_minimo }}{% else %}--{% endif %}</td>
+            <td>{% if producto.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_producto' producto.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_producto' producto.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_producto' producto.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

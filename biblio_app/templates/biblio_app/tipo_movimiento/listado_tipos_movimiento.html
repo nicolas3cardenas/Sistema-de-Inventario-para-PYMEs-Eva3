@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Tipos de Movimiento</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Tipos de Movimiento</h3>
+<br>
+<a href="{% url 'crear_tipo_movimiento' %}" type="button" class="btn btn-primary">Agregar Tipo de Movimiento</a>
+<br>
+<br>
+
+<table id="tipos_movimiento" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for tipo_movimiento in object_list %}
+        <tr>
+            <td>{{ tipo_movimiento.id }}</td>
+            <td>{% if tipo_movimiento.nombre != None and tipo_movimiento.nombre != '' %}{{ tipo_movimiento.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if tipo_movimiento.descripcion != None and tipo_movimiento.descripcion != '' %}{{ tipo_movimiento.descripcion }}{% else %}--{% endif %}</td>
+            <td>{% if tipo_movimiento.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_tipo_movimiento' tipo_movimiento.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_tipo_movimiento' tipo_movimiento.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_tipo_movimiento' tipo_movimiento.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

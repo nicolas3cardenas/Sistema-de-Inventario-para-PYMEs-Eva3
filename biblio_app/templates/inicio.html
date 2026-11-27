@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    <title>StockPYME | Sistema de Inventario</title>
+{% endblock %}
+
+{% block contenido %}
+<div class="text-center py-5">
+    <div class="display-1">📦</div>
+
+    <h1 class="display-4">
+        Bienvenido a <span class="text-primary">StockPYME</span>
+    </h1>
+
+    <h2 class="text-body-secondary">
+        Sistema de Inventario para PYMEs
+    </h2>
+
+    <p class="lead my-4">
+        Centraliza la información de tus productos, proveedores y clientes.
+        Controla el stock de cada bodega, registra entradas y salidas
+        y mantén un historial completo para efectos de auditoría.
+    </p>
+
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{% url 'listado_productos' %}" class="btn btn-primary">
+            Explorar productos
+        </a>
+
+        <a href="{% url 'listado_inventarios' %}" class="btn btn-secondary">
+            Ver inventario
+        </a>
+
+        <a href="{% url 'api-root' %}" class="btn btn-info">
+            API REST
+        </a>
+    </div>
+</div>
+
+<!-- Características -->
+<div class="row row-cols-1 row-cols-md-3 g-4 pb-5">
+
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6">🏷️</div>
+                <h5 class="card-title">Productos</h5>
+                <p class="card-text">Administra el catálogo por categoría y proveedor.</p>
+                <a href="{% url 'listado_productos' %}" class="btn btn-outline-primary btn-sm">Ir a productos</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6">🏬</div>
+                <h5 class="card-title">Inventario</h5>
+                <p class="card-text">Consulta el stock disponible en cada bodega.</p>
+                <a href="{% url 'listado_inventarios' %}" class="btn btn-outline-primary btn-sm">Ir a inventario</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6">🔄</div>
+                <h5 class="card-title">Movimientos</h5>
+                <p class="card-text">Entradas, salidas y ajustes con historial completo.</p>
+                <a href="{% url 'listado_movimientos' %}" class="btn btn-outline-primary btn-sm">Ir a movimientos</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

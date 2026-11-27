@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle Inventario</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Inventario</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+
+                <h6 class="card-title">Producto:</h6>
+                <p class="card-text">{% if object.producto != None and object.producto != '' %}{{ object.producto }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Bodega:</h6>
+                <p class="card-text">{% if object.bodega != None and object.bodega != '' %}{{ object.bodega }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Cantidad:</h6>
+                <p class="card-text">{% if object.cantidad != None and object.cantidad != '' %}{{ object.cantidad }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Habilitado:</h6>
+                <p class="card-text">{% if object.habilitado %}Sí{% else %}No{% endif %}</p>
+
+                <h6 class="card-title">Fecha Creación:</h6>
+                <p class="card-text">{% if object.created_at %}{{ object.created_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Fecha Actualización:</h6>
+                <p class="card-text">{% if object.updated_at %}{{ object.updated_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+            </div>
+            <div class="card-footer text-body-secondary d-flex gap-2">
+                <a href="{% url 'modificar_inventario' object.id %}" class="btn btn-secondary">Editar</a>
+                <a href="{% url 'eliminar_inventario' object.id %}" class="btn btn-danger">Eliminar</a>
+                <a href="{% url 'listado_inventarios' %}" class="btn btn-primary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Bodegas</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Bodegas</h3>
+<br>
+<a href="{% url 'crear_bodega' %}" type="button" class="btn btn-primary">Agregar Bodega</a>
+<br>
+<br>
+
+<table id="bodegas" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Dirección</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for bodega in object_list %}
+        <tr>
+            <td>{{ bodega.id }}</td>
+            <td>{% if bodega.nombre != None and bodega.nombre != '' %}{{ bodega.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if bodega.direccion != None and bodega.direccion != '' %}{{ bodega.direccion }}{% else %}--{% endif %}</td>
+            <td>{% if bodega.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_bodega' bodega.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_bodega' bodega.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_bodega' bodega.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

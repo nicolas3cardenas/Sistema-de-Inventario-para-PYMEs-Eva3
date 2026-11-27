@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Auditoría</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Auditoría</h3>
+<br>
+<a href="{% url 'crear_auditoria' %}" type="button" class="btn btn-primary">Agregar Auditoría</a>
+<br>
+<br>
+
+<table id="auditorias" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Fecha Evento</th>
+        <th>Usuario</th>
+        <th>Entidad Afectada</th>
+        <th>Acción</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for auditoria in object_list %}
+        <tr>
+            <td>{{ auditoria.id }}</td>
+            <td>{% if auditoria.fecha_evento %}{{ auditoria.fecha_evento|date:"d-m-Y H:i" }}{% else %}--{% endif %}</td>
+            <td>{% if auditoria.usuario != None and auditoria.usuario != '' %}{{ auditoria.usuario }}{% else %}--{% endif %}</td>
+            <td>{% if auditoria.entidad != None and auditoria.entidad != '' %}{{ auditoria.entidad }}{% else %}--{% endif %}</td>
+            <td>{% if auditoria.accion != None and auditoria.accion != '' %}{{ auditoria.accion }}{% else %}--{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_auditoria' auditoria.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_auditoria' auditoria.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_auditoria' auditoria.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

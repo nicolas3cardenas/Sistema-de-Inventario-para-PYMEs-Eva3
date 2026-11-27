@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Usuarios</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Usuarios</h3>
+<br>
+<a href="{% url 'crear_usuario' %}" type="button" class="btn btn-primary">Agregar Usuario</a>
+<br>
+<br>
+
+<table id="usuarios" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>RUT</th>
+        <th>Correo</th>
+        <th>Rol</th>
+        <th>Proveedor</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for usuario in object_list %}
+        <tr>
+            <td>{{ usuario.id }}</td>
+            <td>{% if usuario.nombre != None and usuario.nombre != '' %}{{ usuario.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if usuario.rut != None and usuario.rut != '' %}{{ usuario.rut }}{% else %}--{% endif %}</td>
+            <td>{% if usuario.correo != None and usuario.correo != '' %}{{ usuario.correo }}{% else %}--{% endif %}</td>
+            <td>{% if usuario.rol != None and usuario.rol != '' %}{{ usuario.rol }}{% else %}--{% endif %}</td>
+            <td>{% if usuario.proveedor != None and usuario.proveedor != '' %}{{ usuario.proveedor }}{% else %}--{% endif %}</td>
+            <td>{% if usuario.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_usuario' usuario.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_usuario' usuario.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_usuario' usuario.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

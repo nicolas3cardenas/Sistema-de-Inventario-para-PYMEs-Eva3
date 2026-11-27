@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado Proveedores</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Listado de Proveedores</h3>
+<br>
+<a href="{% url 'crear_proveedor' %}" type="button" class="btn btn-primary">Agregar Proveedor</a>
+<br>
+<br>
+
+<table id="proveedores" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Razón Social</th>
+        <th>RUT</th>
+        <th>Correo</th>
+        <th>Teléfono</th>
+        <th>Habilitado</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for proveedor in object_list %}
+        <tr>
+            <td>{{ proveedor.id }}</td>
+            <td>{% if proveedor.nombre != None and proveedor.nombre != '' %}{{ proveedor.nombre }}{% else %}--{% endif %}</td>
+            <td>{% if proveedor.razon_social != None and proveedor.razon_social != '' %}{{ proveedor.razon_social }}{% else %}--{% endif %}</td>
+            <td>{% if proveedor.rut != None and proveedor.rut != '' %}{{ proveedor.rut }}{% else %}--{% endif %}</td>
+            <td>{% if proveedor.correo != None and proveedor.correo != '' %}{{ proveedor.correo }}{% else %}--{% endif %}</td>
+            <td>{% if proveedor.telefono != None and proveedor.telefono != '' %}{{ proveedor.telefono }}{% else %}--{% endif %}</td>
+            <td>{% if proveedor.habilitado %}Sí{% else %}No{% endif %}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'detalle_proveedor' proveedor.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    <a href="{% url 'modificar_proveedor' proveedor.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    <a href="{% url 'eliminar_proveedor' proveedor.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

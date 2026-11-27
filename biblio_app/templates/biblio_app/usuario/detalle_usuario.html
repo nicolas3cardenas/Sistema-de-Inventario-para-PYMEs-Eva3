@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle Usuario</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Usuario</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+
+                <h6 class="card-title">Nombre:</h6>
+                <p class="card-text">{% if object.nombre != None and object.nombre != '' %}{{ object.nombre }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">RUT:</h6>
+                <p class="card-text">{% if object.rut != None and object.rut != '' %}{{ object.rut }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Correo:</h6>
+                <p class="card-text">{% if object.correo != None and object.correo != '' %}{{ object.correo }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Teléfono:</h6>
+                <p class="card-text">{% if object.telefono != None and object.telefono != '' %}{{ object.telefono }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Rol:</h6>
+                <p class="card-text">{% if object.rol != None and object.rol != '' %}{{ object.rol }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Proveedor:</h6>
+                <p class="card-text">{% if object.proveedor != None and object.proveedor != '' %}{{ object.proveedor }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Habilitado:</h6>
+                <p class="card-text">{% if object.habilitado %}Sí{% else %}No{% endif %}</p>
+
+                <h6 class="card-title">Fecha Creación:</h6>
+                <p class="card-text">{% if object.created_at %}{{ object.created_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Fecha Actualización:</h6>
+                <p class="card-text">{% if object.updated_at %}{{ object.updated_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+            </div>
+            <div class="card-footer text-body-secondary d-flex gap-2">
+                <a href="{% url 'modificar_usuario' object.id %}" class="btn btn-secondary">Editar</a>
+                <a href="{% url 'eliminar_usuario' object.id %}" class="btn btn-danger">Eliminar</a>
+                <a href="{% url 'listado_usuarios' %}" class="btn btn-primary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle Movimiento</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Movimiento</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+
+                <h6 class="card-title">Fecha Movimiento:</h6>
+                <p class="card-text">{% if object.fecha_movimiento %}{{ object.fecha_movimiento|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Producto:</h6>
+                <p class="card-text">{% if object.producto != None and object.producto != '' %}{{ object.producto }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Bodega:</h6>
+                <p class="card-text">{% if object.bodega != None and object.bodega != '' %}{{ object.bodega }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Tipo de Movimiento:</h6>
+                <p class="card-text">{% if object.tipo_movimiento != None and object.tipo_movimiento != '' %}{{ object.tipo_movimiento }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Usuario:</h6>
+                <p class="card-text">{% if object.usuario != None and object.usuario != '' %}{{ object.usuario }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Proveedor:</h6>
+                <p class="card-text">{% if object.proveedor != None and object.proveedor != '' %}{{ object.proveedor }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Cliente:</h6>
+                <p class="card-text">{% if object.cliente != None and object.cliente != '' %}{{ object.cliente }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Cantidad:</h6>
+                <p class="card-text">{% if object.cantidad != None and object.cantidad != '' %}{{ object.cantidad }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Observación:</h6>
+                <p class="card-text">{% if object.observacion != None and object.observacion != '' %}{{ object.observacion }}{% else %}--{% endif %}</p>
+            </div>
+            <div class="card-footer text-body-secondary d-flex gap-2">
+                <a href="{% url 'modificar_movimiento' object.id %}" class="btn btn-secondary">Editar</a>
+                <a href="{% url 'eliminar_movimiento' object.id %}" class="btn btn-danger">Eliminar</a>
+                <a href="{% url 'listado_movimientos' %}" class="btn btn-primary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle Auditoría</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Auditoría</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+
+                <h6 class="card-title">Fecha Evento:</h6>
+                <p class="card-text">{% if object.fecha_evento %}{{ object.fecha_evento|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Usuario:</h6>
+                <p class="card-text">{% if object.usuario != None and object.usuario != '' %}{{ object.usuario }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Entidad Afectada:</h6>
+                <p class="card-text">{% if object.entidad != None and object.entidad != '' %}{{ object.entidad }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Acción:</h6>
+                <p class="card-text">{% if object.accion != None and object.accion != '' %}{{ object.accion }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Detalle:</h6>
+                <p class="card-text">{% if object.detalle != None and object.detalle != '' %}{{ object.detalle }}{% else %}--{% endif %}</p>
+            </div>
+            <div class="card-footer text-body-secondary d-flex gap-2">
+                <a href="{% url 'modificar_auditoria' object.id %}" class="btn btn-secondary">Editar</a>
+                <a href="{% url 'eliminar_auditoria' object.id %}" class="btn btn-danger">Eliminar</a>
+                <a href="{% url 'listado_auditorias' %}" class="btn btn-primary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

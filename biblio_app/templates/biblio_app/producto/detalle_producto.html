@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle Producto</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Producto</h3>
+<br>
+
+<div class="row">
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-header">
+                {{ object }}
+            </div>
+            <div class="card-body">
+
+                <h6 class="card-title">SKU:</h6>
+                <p class="card-text">{% if object.sku != None and object.sku != '' %}{{ object.sku }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Nombre:</h6>
+                <p class="card-text">{% if object.nombre != None and object.nombre != '' %}{{ object.nombre }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Descripción:</h6>
+                <p class="card-text">{% if object.descripcion != None and object.descripcion != '' %}{{ object.descripcion }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Precio:</h6>
+                <p class="card-text">{% if object.precio != None and object.precio != '' %}{{ object.precio }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Stock Mínimo:</h6>
+                <p class="card-text">{% if object.stock_minimo != None and object.stock_minimo != '' %}{{ object.stock_minimo }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Fecha Vencimiento:</h6>
+                <p class="card-text">{% if object.fecha_vencimiento %}{{ object.fecha_vencimiento|date:"d-m-Y" }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Categoría:</h6>
+                <p class="card-text">{% if object.categoria != None and object.categoria != '' %}{{ object.categoria }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Proveedor:</h6>
+                <p class="card-text">{% if object.proveedor != None and object.proveedor != '' %}{{ object.proveedor }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Información Pública:</h6>
+                <p class="card-text">{% if object.es_publico %}Sí{% else %}No{% endif %}</p>
+
+                <h6 class="card-title">Habilitado:</h6>
+                <p class="card-text">{% if object.habilitado %}Sí{% else %}No{% endif %}</p>
+
+                <h6 class="card-title">Fecha Creación:</h6>
+                <p class="card-text">{% if object.created_at %}{{ object.created_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+
+                <h6 class="card-title">Fecha Actualización:</h6>
+                <p class="card-text">{% if object.updated_at %}{{ object.updated_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
+            </div>
+            <div class="card-footer text-body-secondary d-flex gap-2">
+                <a href="{% url 'modificar_producto' object.id %}" class="btn btn-secondary">Editar</a>
+                <a href="{% url 'eliminar_producto' object.id %}" class="btn btn-danger">Eliminar</a>
+                <a href="{% url 'listado_productos' %}" class="btn btn-primary">Volver al listado</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

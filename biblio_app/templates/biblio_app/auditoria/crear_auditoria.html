@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>{% if object %}Modificar{% else %}Crear{% endif %} Auditoría</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>{% if object %}Modificar{% else %}Agregar{% endif %} Auditoría</h3>
+<br>
+
+<form action="" method="post">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div class="row">
+        <div class="col">
+            <label for="id_usuario" class="form-label">Usuario:</label>
+            {{ form.usuario }}
+            {% for error in form.usuario.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_entidad" class="form-label">Entidad Afectada:</label>
+            {{ form.entidad }}
+            {% for error in form.entidad.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_accion" class="form-label">Acción:</label>
+            {{ form.accion }}
+            {% for error in form.accion.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_detalle" class="form-label">Detalle:</label>
+            {{ form.detalle }}
+            {% for error in form.detalle.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url 'listado_auditorias' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% endblock %}
