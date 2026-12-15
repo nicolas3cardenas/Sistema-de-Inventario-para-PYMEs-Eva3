@@ -46,8 +46,12 @@
                 <p class="card-text">{% if object.updated_at %}{{ object.updated_at|date:"d-m-Y H:i" }}{% else %}--{% endif %}</p>
             </div>
             <div class="card-footer text-body-secondary d-flex gap-2">
+                {% if perms.biblio_app.change_proveedor %}
                 <a href="{% url 'modificar_proveedor' object.id %}" class="btn btn-secondary">Editar</a>
+                {% endif %}
+                {% if perms.biblio_app.delete_proveedor %}
                 <a href="{% url 'eliminar_proveedor' object.id %}" class="btn btn-danger">Eliminar</a>
+                {% endif %}
                 <a href="{% url 'listado_proveedores' %}" class="btn btn-primary">Volver al listado</a>
             </div>
         </div>

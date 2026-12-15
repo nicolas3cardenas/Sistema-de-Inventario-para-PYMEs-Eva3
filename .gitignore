@@ -148,11 +148,11 @@ activemq-data/
 *.sage.py
 
 # Environments
-# NOTA Evaluación N.2: el enunciado exige que .env SÍ se suba al repositorio
-# (para que el profesor pueda levantar el proyecto con tus credenciales reales).
-# Por eso NO se excluye aquí, a diferencia de la práctica habitual.
+# Variables de entorno (SECRET_KEY y credenciales): nunca se suben al repositorio
+.env
 .envrc
 .venv
+.venv*/
 env/
 venv/
 ENV/
@@ -218,5 +218,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-
-.env

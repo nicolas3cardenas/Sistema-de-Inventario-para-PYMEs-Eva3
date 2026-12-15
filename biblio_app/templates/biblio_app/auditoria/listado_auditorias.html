@@ -13,7 +13,9 @@
 
 <h3>Listado de Auditoría</h3>
 <br>
+{% if perms.biblio_app.add_auditoria %}
 <a href="{% url 'crear_auditoria' %}" type="button" class="btn btn-primary">Agregar Auditoría</a>
+{% endif %}
 <br>
 <br>
 
@@ -37,9 +39,15 @@
             <td>{% if auditoria.accion != None and auditoria.accion != '' %}{{ auditoria.accion }}{% else %}--{% endif %}</td>
             <td>
                 <div class="d-flex gap-1">
+                    {% if perms.biblio_app.view_auditoria %}
                     <a href="{% url 'detalle_auditoria' auditoria.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.biblio_app.change_auditoria %}
                     <a href="{% url 'modificar_auditoria' auditoria.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.biblio_app.delete_auditoria %}
                     <a href="{% url 'eliminar_auditoria' auditoria.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

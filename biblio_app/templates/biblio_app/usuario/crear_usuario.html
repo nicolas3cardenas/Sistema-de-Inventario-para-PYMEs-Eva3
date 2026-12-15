@@ -17,23 +17,42 @@
 
     <div class="row">
         <div class="col">
-            <label for="id_nombre" class="form-label">Nombre:</label>
-            {{ form.nombre }}
-            {% for error in form.nombre.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            <label for="id_username" class="form-label">Nombre de usuario:</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col">
-            <label for="id_rut" class="form-label">RUT:</label>
-            {{ form.rut }}
-            {% for error in form.rut.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            <label for="id_password" class="form-label">Contraseña:</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
     </div>
     <br>
 
     <div class="row">
         <div class="col">
-            <label for="id_correo" class="form-label">Correo:</label>
-            {{ form.correo }}
-            {% for error in form.correo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            <label for="id_first_name" class="form-label">Nombres:</label>
+            {{ form.first_name }}
+            {% for error in form.first_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_last_name" class="form-label">Apellidos:</label>
+            {{ form.last_name }}
+            {% for error in form.last_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label for="id_email" class="form-label">Correo:</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col">
+            <label for="id_rut" class="form-label">RUT:</label>
+            {{ form.rut }}
+            {% for error in form.rut.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
         </div>
         <div class="col">
             <label for="id_telefono" class="form-label">Teléfono:</label>
@@ -45,20 +64,6 @@
 
     <div class="row">
         <div class="col">
-            <label for="id_contrasenia" class="form-label">Contraseña:</label>
-            {{ form.contrasenia }}
-            {% for error in form.contrasenia.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-    </div>
-    <br>
-
-    <div class="row">
-        <div class="col">
-            <label for="id_rol" class="form-label">Rol:</label>
-            {{ form.rol }}
-            {% for error in form.rol.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
-        </div>
-        <div class="col">
             <label for="id_proveedor" class="form-label">Proveedor:</label>
             {{ form.proveedor }}
             {% for error in form.proveedor.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
@@ -68,11 +73,26 @@
 
     <div class="row">
         <div class="col">
+            <label class="form-label">Grupos:</label>
+            {% for opcion in form.groups %}
             <div class="form-check">
-                {{ form.habilitado }}
-                <label for="id_habilitado" class="form-check-label">Habilitado</label>
+                {{ opcion.tag }}
+                <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label>
             </div>
-            {% for error in form.habilitado.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            {% empty %}
+            <div class="text-body-secondary small">No hay opciones disponibles.</div>
+            {% endfor %}
+            {% for error in form.groups.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <div class="form-check">
+                {{ form.is_active }}
+                <label for="id_is_active" class="form-check-label">Activo</label>
+            </div>
         </div>
     </div>
     <br>

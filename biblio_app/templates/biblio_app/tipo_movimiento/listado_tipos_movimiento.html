@@ -13,7 +13,9 @@
 
 <h3>Listado de Tipos de Movimiento</h3>
 <br>
+{% if perms.biblio_app.add_tipomovimiento %}
 <a href="{% url 'crear_tipo_movimiento' %}" type="button" class="btn btn-primary">Agregar Tipo de Movimiento</a>
+{% endif %}
 <br>
 <br>
 
@@ -35,9 +37,15 @@
             <td>{% if tipo_movimiento.habilitado %}Sí{% else %}No{% endif %}</td>
             <td>
                 <div class="d-flex gap-1">
+                    {% if perms.biblio_app.view_tipomovimiento %}
                     <a href="{% url 'detalle_tipo_movimiento' tipo_movimiento.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.biblio_app.change_tipomovimiento %}
                     <a href="{% url 'modificar_tipo_movimiento' tipo_movimiento.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.biblio_app.delete_tipomovimiento %}
                     <a href="{% url 'eliminar_tipo_movimiento' tipo_movimiento.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

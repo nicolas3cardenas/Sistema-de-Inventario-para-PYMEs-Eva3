@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Detalle de Grupo</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Detalle de Grupo: {{ object.name }}</h3>
+<br>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h5>Usuarios del grupo {{ object.name }}</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <th>Usuario</th>
+                <th>Nombre completo</th>
+                <th>RUT</th>
+                <th>Correo</th>
+            </thead>
+            <tbody>
+                {% for usuario in object.user_set.all %}
+                <tr>
+                    <td>{{ usuario.username }}</td>
+                    <td>{{ usuario.get_full_name }}</td>
+                    <td>{% if usuario.rut %}{{ usuario.rut }}{% else %}--{% endif %}</td>
+                    <td>{% if usuario.email %}{{ usuario.email }}{% else %}--{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Sin usuarios asignados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h5>Permisos del grupo {{ object.name }}</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <th>Aplicación</th>
+                <th>Modelo</th>
+                <th>Permiso</th>
+                <th>Código</th>
+            </thead>
+            <tbody>
+                {% for permiso in object.permissions.all %}
+                <tr>
+                    <td>{{ permiso.content_type.app_label }}</td>
+                    <td>{{ permiso.content_type.model }}</td>
+                    <td>{{ permiso.name }}</td>
+                    <td>{{ permiso.codename }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Sin permisos asignados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    {% if perms.auth.change_group %}
+    <a href="{% url 'actualizar_grupo' object.id %}" class="btn btn-secondary">Editar</a>
+    {% endif %}
+    {% if perms.auth.delete_group %}
+    <a href="{% url 'eliminar_grupo' object.id %}" class="btn btn-danger">Eliminar</a>
+    {% endif %}
+    <a href="{% url 'listado_grupos' %}" class="btn btn-primary">Volver al listado</a>
+</div>
+
+{% endblock %}

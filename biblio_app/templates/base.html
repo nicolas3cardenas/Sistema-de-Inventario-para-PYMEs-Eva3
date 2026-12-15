@@ -40,49 +40,92 @@
                         <a class="nav-link" href="{% url 'inicio' %}">Inicio</a>
                     </li>
 
+                    {% if perms.biblio_app.view_producto or perms.biblio_app.view_categoria %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                             aria-haspopup="true" aria-expanded="false">Catálogo</a>
                         <div class="dropdown-menu">
+                            {% if perms.biblio_app.view_producto %}
                             <a class="dropdown-item" href="{% url 'listado_productos' %}">Productos</a>
+                            {% endif %}
+                            {% if perms.biblio_app.view_categoria %}
                             <a class="dropdown-item" href="{% url 'listado_categorias' %}">Categorías</a>
+                            {% endif %}
                         </div>
                     </li>
+                    {% endif %}
 
+                    {% if perms.biblio_app.view_inventario or perms.biblio_app.view_bodega or perms.biblio_app.view_movimientoinventario or perms.biblio_app.view_tipomovimiento %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                             aria-haspopup="true" aria-expanded="false">Existencias</a>
                         <div class="dropdown-menu">
+                            {% if perms.biblio_app.view_inventario %}
                             <a class="dropdown-item" href="{% url 'listado_inventarios' %}">Inventario</a>
+                            {% endif %}
+                            {% if perms.biblio_app.view_bodega %}
                             <a class="dropdown-item" href="{% url 'listado_bodegas' %}">Bodegas</a>
+                            {% endif %}
+                            {% if perms.biblio_app.view_movimientoinventario %}
                             <a class="dropdown-item" href="{% url 'listado_movimientos' %}">Movimientos</a>
+                            {% endif %}
+                            {% if perms.biblio_app.view_tipomovimiento %}
                             <a class="dropdown-item" href="{% url 'listado_tipos_movimiento' %}">Tipos de Movimiento</a>
+                            {% endif %}
                         </div>
                     </li>
+                    {% endif %}
 
+                    {% if perms.biblio_app.view_proveedor or perms.biblio_app.view_cliente %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                             aria-haspopup="true" aria-expanded="false">Contactos</a>
                         <div class="dropdown-menu">
+                            {% if perms.biblio_app.view_proveedor %}
                             <a class="dropdown-item" href="{% url 'listado_proveedores' %}">Proveedores</a>
+                            {% endif %}
+                            {% if perms.biblio_app.view_cliente %}
                             <a class="dropdown-item" href="{% url 'listado_clientes' %}">Clientes</a>
+                            {% endif %}
                         </div>
                     </li>
+                    {% endif %}
 
+                    {% if perms.biblio_app.view_usuario or perms.auth.view_group or perms.biblio_app.view_auditoria %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                             aria-haspopup="true" aria-expanded="false">Administración</a>
                         <div class="dropdown-menu">
+                            {% if perms.biblio_app.view_usuario %}
                             <a class="dropdown-item" href="{% url 'listado_usuarios' %}">Usuarios</a>
-                            <a class="dropdown-item" href="{% url 'listado_roles' %}">Roles</a>
+                            {% endif %}
+                            {% if perms.auth.view_group %}
+                            <a class="dropdown-item" href="{% url 'listado_grupos' %}">Grupos y Permisos</a>
+                            {% endif %}
+                            {% if perms.biblio_app.view_auditoria %}
                             <a class="dropdown-item" href="{% url 'listado_auditorias' %}">Auditoría</a>
+                            {% endif %}
                         </div>
                     </li>
+                    {% endif %}
 
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'api-root' %}">API</a>
+                        <a class="nav-link" href="{% url 'swagger' %}">Swagger</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'redoc' %}">ReDoc</a>
                     </li>
                 </ul>
+
+                {% if request.user.is_authenticated %}
+                <span class="navbar-text me-3">{{ request.user.get_full_name|default:request.user.username }}</span>
+                <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">Cerrar sesión</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-secondary">Iniciar sesión</a>
+                {% endif %}
             </div>
         </div>
     </nav>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+<title>Iniciar sesión</title>
+{% endblock %}
+
+{% block contenido %}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <h3>Iniciar sesión</h3>
+            </div>
+
+            <div class="card-body">
+                {% if next and user.is_authenticated %}
+                <div class="alert alert-warning">Su cuenta no tiene acceso a esta página.</div>
+                {% elif next %}
+                <div class="alert alert-info">Debe iniciar sesión para acceder a esta página.</div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Nombre de usuario:</label>
+                        <input class="form-control" type="text" id="username" name="username" required autofocus />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña:</label>
+                        <input class="form-control" type="password" id="password" name="password" required />
+                    </div>
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Su nombre de usuario y contraseña no coinciden. Inténtelo nuevamente.
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary">Iniciar sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

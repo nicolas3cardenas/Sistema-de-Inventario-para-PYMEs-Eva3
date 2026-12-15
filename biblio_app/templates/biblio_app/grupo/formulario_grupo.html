@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>{% if object %}Modificar{% else %}Crear{% endif %} Grupo</title>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>{% if object %}Modificar{% else %}Agregar{% endif %} Grupo</h3>
+<br>
+
+<form action="" method="post">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div class="row">
+        <div class="col">
+            <label for="id_name" class="form-label">Nombre del grupo:</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label class="form-label">Permisos:</label>
+            <div class="border rounded p-2" style="max-height: 320px; overflow-y: auto;">
+                {% for permiso in form.permissions %}
+                <div class="form-check">
+                    {{ permiso.tag }}
+                    <label class="form-check-label" for="{{ permiso.id_for_label }}">{{ permiso.choice_label }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            {% for error in form.permissions.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <div class="row">
+        <div class="col">
+            <label class="form-label">Usuarios del grupo:</label>
+            <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+                {% for usuario in form.usuarios %}
+                <div class="form-check">
+                    {{ usuario.tag }}
+                    <label class="form-check-label" for="{{ usuario.id_for_label }}">{{ usuario.choice_label }}</label>
+                </div>
+                {% empty %}
+                <div class="text-body-secondary small">No hay usuarios registrados.</div>
+                {% endfor %}
+            </div>
+            {% for error in form.usuarios.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    </div>
+    <br>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url 'listado_grupos' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% endblock %}

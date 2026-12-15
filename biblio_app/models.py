@@ -1,5 +1,5 @@
 from django.db import models
-from django.contrib.auth.hashers import make_password, identify_hasher
+from django.contrib.auth.models import AbstractUser
 
 str_habilitado = "Habilitado"
 str_fecha_creacion = "Fecha Creación"
@@ -9,15 +9,6 @@ str_descripcion = "Descripción"
 str_email = "Email"
 str_telefono = "Teléfono"
 str_direccion = "Dirección"
-
-class Rol(models.Model):
-    nombre = models.CharField(str_nombre,max_length=30,null=False)
-    descripcion = models.CharField(str_descripcion,max_length=255,null=True,blank=True)
-    habilitado = models.BooleanField(str_habilitado,default=True,null=False)
-    def __str__(self):
-        return self.nombre
-    class Meta:
-        db_table_comment = "Perfiles de acceso al sistema (Administrador, Proveedor, etc.)."
 
 class Proveedor(models.Model):
     nombre = models.CharField(str_nombre,max_length=100,null=False)
@@ -33,6 +24,8 @@ class Proveedor(models.Model):
         return self.nombre
     class Meta:
         db_table_comment = "Proveedores que abastecen de productos a la PYME."
+        verbose_name = 'proveedor'
+        verbose_name_plural = 'proveedores'
 
 class Cliente(models.Model):
     nombre = models.CharField(str_nombre,max_length=100,null=False)
@@ -46,30 +39,27 @@ class Cliente(models.Model):
         return self.nombre
     class Meta:
         db_table_comment = "Clientes a quienes se les realizan salidas (ventas) de productos."
+        verbose_name = 'cliente'
+        verbose_name_plural = 'clientes'
 
-class Usuario(models.Model):
-    nombre = models.CharField(str_nombre,max_length=150,null=False)
-    rut = models.CharField("RUT",max_length=12,null=False)
-    correo = models.EmailField(str_email,null=True,blank=True)
+# Usuario extiende AbstractUser: es el usuario que inicia sesión en el sistema.
+# Los perfiles de acceso (antes el modelo Rol) ahora son los Grupos de Django.
+class Usuario(AbstractUser):
+    rut = models.CharField("RUT",max_length=12,null=True,blank=True)
     telefono = models.CharField(str_telefono,max_length=15,null=True,blank=True)
-    contrasenia = models.CharField("Contraseña",max_length=128,null=True,blank=True)
-    rol = models.ForeignKey(Rol,on_delete=models.PROTECT,null=False,blank=False)
     proveedor = models.ForeignKey(Proveedor,on_delete=models.PROTECT,null=True,blank=True)
-    habilitado = models.BooleanField(str_habilitado,default=True,null=False)
     created_at = models.DateTimeField(str_fecha_creacion,auto_now_add=True)
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)
+
+    REQUIRED_FIELDS = ['first_name','last_name','rut','email']
+
     def __str__(self):
-        return self.nombre
-    def save(self,*args,**kwargs):
-        # La contraseña nunca se guarda en texto plano: si aún no es un hash, se encripta.
-        if self.contrasenia:
-            try:
-                identify_hasher(self.contrasenia)
-            except ValueError:
-                self.contrasenia = make_password(self.contrasenia)
-        super().save(*args,**kwargs)
+        return f"{self.username} - {self.get_full_name()}"
+
     class Meta:
-        db_table_comment = "Usuarios del sistema (administradores y proveedores) con su perfil de acceso."
+        db_table_comment = "Usuarios del sistema (administradores y proveedores) que inician sesión."
+        verbose_name = 'usuario'
+        verbose_name_plural = 'usuarios'
 
 class Categoria(models.Model):
     nombre = models.CharField(str_nombre,max_length=50,null=False)
@@ -81,6 +71,8 @@ class Categoria(models.Model):
         return self.nombre
     class Meta:
         db_table_comment = "Categorías para clasificar los productos."
+        verbose_name = 'categoría'
+        verbose_name_plural = 'categorías'
 
 class Bodega(models.Model):
     nombre = models.CharField(str_nombre,max_length=50,null=False)
@@ -92,6 +84,8 @@ class Bodega(models.Model):
         return self.nombre
     class Meta:
         db_table_comment = "Bodegas o sucursales donde se almacena el stock de productos."
+        verbose_name = 'bodega'
+        verbose_name_plural = 'bodegas'
 
 class Producto(models.Model):
     sku = models.CharField("SKU",max_length=30,null=False)
@@ -110,6 +104,8 @@ class Producto(models.Model):
         return f"{self.sku} - {self.nombre}"
     class Meta:
         db_table_comment = "Productos gestionados por la PYME."
+        verbose_name = 'producto'
+        verbose_name_plural = 'productos'
 
 class Inventario(models.Model):
     producto = models.ForeignKey(Producto,on_delete=models.PROTECT,null=False,blank=False)
@@ -122,6 +118,8 @@ class Inventario(models.Model):
         return f"{self.producto} en {self.bodega}"
     class Meta:
         db_table_comment = "Stock actual de un producto en una bodega específica."
+        verbose_name = 'inventario'
+        verbose_name_plural = 'inventarios'
 
 class TipoMovimiento(models.Model):
     nombre = models.CharField(str_nombre,max_length=30,null=False)
@@ -131,6 +129,8 @@ class TipoMovimiento(models.Model):
         return self.nombre
     class Meta:
         db_table_comment = "Tipos de movimiento de inventario (Entrada, Salida, Ajuste, Devolución)."
+        verbose_name = 'tipo de movimiento'
+        verbose_name_plural = 'tipos de movimiento'
 
 class MovimientoInventario(models.Model):
     producto = models.ForeignKey(Producto,on_delete=models.PROTECT,null=False,blank=False)
@@ -146,6 +146,8 @@ class MovimientoInventario(models.Model):
         return f"{self.tipo_movimiento}: {self.cantidad} x {self.producto}"
     class Meta:
         db_table_comment = "Histórico de entradas, salidas y ajustes de stock, asociados a un proveedor o cliente según corresponda."
+        verbose_name = 'movimiento de inventario'
+        verbose_name_plural = 'movimientos de inventario'
 
 class Auditoria(models.Model):
     usuario = models.ForeignKey(Usuario,on_delete=models.PROTECT,null=True,blank=True)
@@ -157,3 +159,5 @@ class Auditoria(models.Model):
         return f"{self.accion} - {self.entidad}"
     class Meta:
         db_table_comment = "Registro de auditoría de acciones relevantes realizadas en el sistema."
+        verbose_name = 'auditoría'
+        verbose_name_plural = 'auditorías'

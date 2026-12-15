@@ -13,7 +13,9 @@
 
 <h3>Listado de Movimientos de Inventario</h3>
 <br>
+{% if perms.biblio_app.add_movimientoinventario %}
 <a href="{% url 'crear_movimiento' %}" type="button" class="btn btn-primary">Agregar Movimiento</a>
+{% endif %}
 <br>
 <br>
 
@@ -41,9 +43,15 @@
             <td>{% if movimiento.cantidad != None and movimiento.cantidad != '' %}{{ movimiento.cantidad }}{% else %}--{% endif %}</td>
             <td>
                 <div class="d-flex gap-1">
+                    {% if perms.biblio_app.view_movimientoinventario %}
                     <a href="{% url 'detalle_movimiento' movimiento.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.biblio_app.change_movimientoinventario %}
                     <a href="{% url 'modificar_movimiento' movimiento.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.biblio_app.delete_movimientoinventario %}
                     <a href="{% url 'eliminar_movimiento' movimiento.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

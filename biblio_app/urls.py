@@ -1,28 +1,27 @@
 from django.urls import path,include
 from rest_framework import routers
-from biblio_app import views
+from biblio_app import views, view_sets
 
 enrutador = routers.DefaultRouter()
 
-enrutador.register(r'roles', views.RolViewSet)
-enrutador.register(r'proveedores', views.ProveedorViewSet)
-enrutador.register(r'clientes', views.ClienteViewSet)
-enrutador.register(r'usuarios', views.UsuarioViewSet)
-enrutador.register(r'categorias', views.CategoriaViewSet)
-enrutador.register(r'bodegas', views.BodegaViewSet)
-enrutador.register(r'productos', views.ProductoViewSet)
-enrutador.register(r'inventario', views.InventarioViewSet)
-enrutador.register(r'tipos-movimiento', views.TipoMovimientoViewSet)
-enrutador.register(r'movimientos', views.MovimientoInventarioViewSet)
-enrutador.register(r'auditoria', views.AuditoriaViewSet)
+enrutador.register(r'proveedores', view_sets.ProveedorViewSet)
+enrutador.register(r'clientes', view_sets.ClienteViewSet)
+enrutador.register(r'usuarios', view_sets.UsuarioViewSet)
+enrutador.register(r'categorias', view_sets.CategoriaViewSet)
+enrutador.register(r'bodegas', view_sets.BodegaViewSet)
+enrutador.register(r'productos', view_sets.ProductoViewSet)
+enrutador.register(r'inventario', view_sets.InventarioViewSet)
+enrutador.register(r'tipos-movimiento', view_sets.TipoMovimientoViewSet)
+enrutador.register(r'movimientos', view_sets.MovimientoInventarioViewSet)
+enrutador.register(r'auditoria', view_sets.AuditoriaViewSet)
 
 urlpatterns = [
     path('',include(enrutador.urls)),
-    path('grupo_rol/listado_roles', views.RolListView.as_view(), name='listado_roles'),
-    path('grupo_rol/crear_rol', views.RolCreateView.as_view(), name='crear_rol'),
-    path('grupo_rol/<int:pk>/modificar_rol', views.EditarRol.as_view(), name='modificar_rol'),
-    path('grupo_rol/<int:pk>/detalle_rol', views.DetalleRol.as_view(), name='detalle_rol'),
-    path('grupo_rol/<int:pk>/eliminar_rol', views.EliminarRol.as_view(), name='eliminar_rol'),
+    path('grupo/listado_grupos', views.ListadoGrupos.as_view(), name='listado_grupos'),
+    path('grupo/crear_grupo', views.CrearGrupo.as_view(), name='crear_grupo'),
+    path('grupo/<int:pk>/actualizar_grupo', views.ActualizarGrupo.as_view(), name='actualizar_grupo'),
+    path('grupo/<int:pk>/detalle_grupo', views.DetalleGrupo.as_view(), name='detalle_grupo'),
+    path('grupo/<int:pk>/eliminar_grupo', views.EliminarGrupo.as_view(), name='eliminar_grupo'),
     path('grupo_proveedor/listado_proveedores', views.ProveedorListView.as_view(), name='listado_proveedores'),
     path('grupo_proveedor/crear_proveedor', views.ProveedorCreateView.as_view(), name='crear_proveedor'),
     path('grupo_proveedor/<int:pk>/modificar_proveedor', views.EditarProveedor.as_view(), name='modificar_proveedor'),

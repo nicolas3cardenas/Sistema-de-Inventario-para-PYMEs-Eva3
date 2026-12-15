@@ -13,7 +13,9 @@
 
 <h3>Listado de Inventario</h3>
 <br>
+{% if perms.biblio_app.add_inventario %}
 <a href="{% url 'crear_inventario' %}" type="button" class="btn btn-primary">Agregar Inventario</a>
+{% endif %}
 <br>
 <br>
 
@@ -37,9 +39,15 @@
             <td>{% if inventario.habilitado %}Sí{% else %}No{% endif %}</td>
             <td>
                 <div class="d-flex gap-1">
+                    {% if perms.biblio_app.view_inventario %}
                     <a href="{% url 'detalle_inventario' inventario.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.biblio_app.change_inventario %}
                     <a href="{% url 'modificar_inventario' inventario.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.biblio_app.delete_inventario %}
                     <a href="{% url 'eliminar_inventario' inventario.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

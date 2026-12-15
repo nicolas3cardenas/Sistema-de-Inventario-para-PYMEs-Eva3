@@ -5,132 +5,113 @@ asignatura de Programación Backend (INACAP). Es un proyecto **acumulativo**:
 
 - **Evaluación 1:** estructura inicial, página de bienvenida y página 404.
 - **Evaluación 2:** modelo de datos, migraciones, API REST (serializers, ViewSets y router) y variables de entorno.
-- **Evaluación 3:** CRUD web completo con vistas basadas en clases (CBV), formularios `ModelForm` con widgets y navegación.
+- **Evaluación 3:** CRUD web con vistas basadas en clases (CBV), formularios `ModelForm` con widgets y navegación.
+- **Evaluación 4:** autenticación con sesiones, permisos por modelo, grupos y documentación de la API con Swagger y ReDoc.
 
-**Problema que resuelve:** una PYME necesita centralizar el seguimiento de su inventario
-de productos, controlar el stock por bodega, mantener un histórico de movimientos
-(entradas de proveedores, salidas a clientes, ajustes) y dejar un registro de auditoría.
+**Problema que resuelve:** una PYME necesita centralizar el seguimiento de su inventario de productos,
+controlar el stock por bodega, mantener un histórico de movimientos (entradas de proveedores, salidas a
+clientes, ajustes) y dejar un registro de auditoría, controlando qué puede hacer cada usuario.
 
 ## Arquitectura del proyecto
 
 ```
-IEI_N4_C1-main/
 ├── core/                      # Núcleo Django
-│   ├── settings.py            # Configuración (MySQL y DEBUG vía .env, DRF, static)
-│   ├── urls.py                # Enrutador principal del proyecto
-│   └── wsgi.py / asgi.py
+│   ├── settings.py            # Configuración (MySQL, DEBUG y SECRET_KEY vía .env, auth, sesiones, DRF)
+│   └── urls.py                # Rutas del proyecto: admin, login, logout, Swagger y ReDoc
 ├── biblio_app/                # Aplicación del proyecto
-│   ├── models.py              # Modelo de datos (11 entidades)
-│   ├── forms.py               # Formularios ModelForm con widgets (Evaluación 3)
-│   ├── views.py               # CBV (List/Create/Update/Detail/Delete) + ViewSets de la API
-│   ├── serializer.py          # Serializadores DRF (Modelo -> JSON)
-│   ├── urls.py                # Router de la API + rutas del CRUD web
-│   ├── admin.py               # Registro de modelos en el panel admin
-│   ├── templates/             # base.html, inicio.html, 404.html
-│   │   └── biblio_app/<entidad>/   # listado, crear/modificar, detalle y eliminar
-│   └── migrations/
+│   ├── models.py              # Modelo de datos (10 entidades; Usuario extiende AbstractUser)
+│   ├── forms.py               # Formularios ModelForm con widgets, incluye FormularioGrupo
+│   ├── views.py               # CBV protegidas con LoginRequiredMixin y PermissionRequiredMixin
+│   ├── view_sets.py           # ViewSets de la API REST
+│   ├── serializer.py          # Serializadores DRF
+│   ├── urls.py                # Router de la API y rutas del CRUD web
+│   ├── admin.py               # Modelos registrados en /admin/
+│   └── templates/             # base, inicio, 403, 404, registration/login.html y plantillas por entidad
 ├── static/                    # Bootstrap (tema Flatly), jQuery y DataTables
 ├── sql/                       # Scripts SQL: crear BD, usuario y permisos
-├── manage.py
 ├── requirements.txt
-├── .env                       # Variables de entorno (se incluye por exigencia de la evaluación)
-└── .env.example
+├── .env.example               # Plantilla de variables de entorno (el .env real NO se sube)
+└── manage.py
 ```
 
-## Modelo de datos
+## Autenticación y sesiones
 
-| Entidad | Propósito |
+- `Usuario` extiende `AbstractUser` y se declara como `AUTH_USER_MODEL = 'biblio_app.Usuario'`.
+- **Login:** `/login/` (`LoginView`, plantilla `registration/login.html`). Tras iniciar sesión se vuelve a la página solicitada (`next`).
+- **Logout:** botón *Cerrar sesión* del menú, que envía un formulario `POST` a `/logout/` (`LogoutView`).
+- **Sesiones** guardadas en la base de datos: expiran a la hora (`SESSION_COOKIE_AGE = 3600`) o al cerrar el navegador.
+  La bienvenida usa `request.session` para guardar el mensaje de bienvenida y un contador de visitas, que se limpia al cerrar sesión.
+- La página de bienvenida (`/`) es la única vista pública; el resto exige iniciar sesión.
+
+## Permisos y grupos
+
+- Cada vista del CRUD usa `LoginRequiredMixin` + `PermissionRequiredMixin` y declara su permiso:
+  consultar (`view`) para listado y detalle, `add` para crear, `change` para modificar y `delete` para eliminar
+  (por ejemplo `biblio_app.view_producto`, `biblio_app.add_producto`).
+- Sin sesión iniciada se redirige a `/login/`. Con sesión pero sin el permiso se responde **403** con una página propia.
+- El menú y los botones de cada pantalla solo se muestran si el usuario tiene el permiso (`perms` en las plantillas).
+  Ocultar un botón no protege la URL: la autorización real se aplica en cada vista.
+- **Grupos:** se administran en *Administración → Grupos y Permisos* (CRUD con `FormularioGrupo`: nombre, permisos y usuarios)
+  y también desde `/admin/`. El perfil de acceso de un usuario es el conjunto de grupos a los que pertenece.
+- La API REST usa `SessionAuthentication` y `DjangoModelPermissions`: exige sesión y los mismos permisos del modelo.
+
+Grupos sugeridos para probar el sistema:
+
+| Grupo | Permisos |
 |---|---|
-| `Rol` | Perfiles de acceso (Administrador, Proveedor, etc.) |
-| `Usuario` | Usuario del sistema, asociado a un `Rol` (contraseña guardada encriptada) |
-| `Proveedor` | Empresas que abastecen productos |
-| `Cliente` | Destinatarios de salidas/ventas de stock |
-| `Categoria` | Clasificación de productos |
-| `Bodega` | Ubicaciones físicas de almacenamiento |
-| `Producto` | Catálogo (SKU, precio, stock mínimo, fecha de vencimiento) |
-| `Inventario` | Stock actual de un producto en una bodega |
-| `TipoMovimiento` | Catálogo de movimientos (Entrada, Salida, Ajuste, Devolución) |
-| `MovimientoInventario` | Histórico de cada movimiento de stock |
-| `Auditoria` | Registro de acciones relevantes del sistema |
+| Administradores | Todos los permisos de la aplicación y de grupos |
+| Bodega | Ver productos y bodegas; ver, agregar y modificar inventario y movimientos |
+| Consulta | Solo permisos `view` de la aplicación |
 
-## CRUD web con vistas basadas en clases (Evaluación 3)
+## CRUD web (rutas bajo `/biblio_app/`)
 
-**Las 11 entidades cuentan con las 5 vistas** (`ListView`, `DetailView`, `CreateView`,
-`UpdateView` y `DeleteView`). **No se omitió ninguna vista**, por lo tanto no hay justificaciones
-de omisión que documentar. El borrado es **físico, con confirmación previa**.
-
-Las rutas siguen el patrón del repositorio de la asignatura (`/biblio_app/grupo_<entidad>/...`):
-
-| Entidad | Listado (ListView) | Crear (CreateView) | Detalle (DetailView) | Modificar (UpdateView) | Eliminar (DeleteView) |
+| Entidad | Listado | Crear | Detalle | Modificar | Eliminar |
 |---|---|---|---|---|---|
-| Rol | `/biblio_app/grupo_rol/listado_roles` | `.../crear_rol` | `.../<id>/detalle_rol` | `.../<id>/modificar_rol` | `.../<id>/eliminar_rol` |
-| Proveedor | `/biblio_app/grupo_proveedor/listado_proveedores` | `.../crear_proveedor` | `.../<id>/detalle_proveedor` | `.../<id>/modificar_proveedor` | `.../<id>/eliminar_proveedor` |
-| Cliente | `/biblio_app/grupo_cliente/listado_clientes` | `.../crear_cliente` | `.../<id>/detalle_cliente` | `.../<id>/modificar_cliente` | `.../<id>/eliminar_cliente` |
-| Usuario | `/biblio_app/grupo_usuario/listado_usuarios` | `.../crear_usuario` | `.../<id>/detalle_usuario` | `.../<id>/modificar_usuario` | `.../<id>/eliminar_usuario` |
-| Categoría | `/biblio_app/grupo_categoria/listado_categorias` | `.../crear_categoria` | `.../<id>/detalle_categoria` | `.../<id>/modificar_categoria` | `.../<id>/eliminar_categoria` |
-| Bodega | `/biblio_app/grupo_bodega/listado_bodegas` | `.../crear_bodega` | `.../<id>/detalle_bodega` | `.../<id>/modificar_bodega` | `.../<id>/eliminar_bodega` |
-| Producto | `/biblio_app/grupo_producto/listado_productos` | `.../crear_producto` | `.../<id>/detalle_producto` | `.../<id>/modificar_producto` | `.../<id>/eliminar_producto` |
-| Inventario | `/biblio_app/grupo_inventario/listado_inventarios` | `.../crear_inventario` | `.../<id>/detalle_inventario` | `.../<id>/modificar_inventario` | `.../<id>/eliminar_inventario` |
-| Tipo de Movimiento | `/biblio_app/grupo_tipo_movimiento/listado_tipos_movimiento` | `.../crear_tipo_movimiento` | `.../<id>/detalle_tipo_movimiento` | `.../<id>/modificar_tipo_movimiento` | `.../<id>/eliminar_tipo_movimiento` |
-| Movimiento de Inventario | `/biblio_app/grupo_movimiento/listado_movimientos` | `.../crear_movimiento` | `.../<id>/detalle_movimiento` | `.../<id>/modificar_movimiento` | `.../<id>/eliminar_movimiento` |
-| Auditoría | `/biblio_app/grupo_auditoria/listado_auditorias` | `.../crear_auditoria` | `.../<id>/detalle_auditoria` | `.../<id>/modificar_auditoria` | `.../<id>/eliminar_auditoria` |
+| Proveedor | `grupo_proveedor/listado_proveedores` | `grupo_proveedor/crear_proveedor` | `grupo_proveedor/<id>/detalle_proveedor` | `grupo_proveedor/<id>/modificar_proveedor` | `grupo_proveedor/<id>/eliminar_proveedor` |
+| Cliente | `grupo_cliente/listado_clientes` | `grupo_cliente/crear_cliente` | `grupo_cliente/<id>/detalle_cliente` | `grupo_cliente/<id>/modificar_cliente` | `grupo_cliente/<id>/eliminar_cliente` |
+| Usuario | `grupo_usuario/listado_usuarios` | `grupo_usuario/crear_usuario` | `grupo_usuario/<id>/detalle_usuario` | `grupo_usuario/<id>/modificar_usuario` | `grupo_usuario/<id>/eliminar_usuario` |
+| Categoría | `grupo_categoria/listado_categorias` | `grupo_categoria/crear_categoria` | `grupo_categoria/<id>/detalle_categoria` | `grupo_categoria/<id>/modificar_categoria` | `grupo_categoria/<id>/eliminar_categoria` |
+| Bodega | `grupo_bodega/listado_bodegas` | `grupo_bodega/crear_bodega` | `grupo_bodega/<id>/detalle_bodega` | `grupo_bodega/<id>/modificar_bodega` | `grupo_bodega/<id>/eliminar_bodega` |
+| Producto | `grupo_producto/listado_productos` | `grupo_producto/crear_producto` | `grupo_producto/<id>/detalle_producto` | `grupo_producto/<id>/modificar_producto` | `grupo_producto/<id>/eliminar_producto` |
+| Inventario | `grupo_inventario/listado_inventarios` | `grupo_inventario/crear_inventario` | `grupo_inventario/<id>/detalle_inventario` | `grupo_inventario/<id>/modificar_inventario` | `grupo_inventario/<id>/eliminar_inventario` |
+| Tipo de Movimiento | `grupo_tipo_movimiento/listado_tipos_movimiento` | `grupo_tipo_movimiento/crear_tipo_movimiento` | `grupo_tipo_movimiento/<id>/detalle_tipo_movimiento` | `grupo_tipo_movimiento/<id>/modificar_tipo_movimiento` | `grupo_tipo_movimiento/<id>/eliminar_tipo_movimiento` |
+| Movimiento de Inventario | `grupo_movimiento/listado_movimientos` | `grupo_movimiento/crear_movimiento` | `grupo_movimiento/<id>/detalle_movimiento` | `grupo_movimiento/<id>/modificar_movimiento` | `grupo_movimiento/<id>/eliminar_movimiento` |
+| Auditoría | `grupo_auditoria/listado_auditorias` | `grupo_auditoria/crear_auditoria` | `grupo_auditoria/<id>/detalle_auditoria` | `grupo_auditoria/<id>/modificar_auditoria` | `grupo_auditoria/<id>/eliminar_auditoria` |
+| Grupo | `grupo/listado_grupos` | `grupo/crear_grupo` | `grupo/<id>/detalle_grupo` | `grupo/<id>/actualizar_grupo` | `grupo/<id>/eliminar_grupo` |
 
-- **Formularios (`forms.py`):** un `ModelForm` por entidad, con `fields` definidos explícitamente y
-  widgets personalizados (`TextInput`, `NumberInput`, `EmailInput`, `PasswordInput`, `DateInput`,
-  `Select`, `Textarea`, `CheckboxInput`) con atributos `class`, `placeholder` y `rows`.
-  Ningún formulario se define dentro de `views.py`.
-- **Plantillas:** el mismo template sirve para crear y modificar (`UpdateView` precarga los datos del registro).
-- **Eliminación:** `DeleteView` muestra una página de confirmación (formulario `POST` y botón *Cancelar*).
-- **Integridad referencial:** todas las `ForeignKey` usan `on_delete=models.PROTECT`. Si un registro tiene
-  datos asociados (por ejemplo, una categoría con productos), no se elimina y se informa al usuario con un mensaje.
-- **Navegación:** menú superior (`base.html`) con acceso a todas las pantallas, y botones de
-  *Detalle / Editar / Eliminar* en cada listado.
-- **Vista pública:** la página de bienvenida (`/`) es la única vista pública obligatoria.
+Las `ForeignKey` usan `on_delete=models.PROTECT`: un registro con datos asociados no se elimina y se informa al usuario.
 
-## API REST (Evaluación 2)
+## API REST y documentación
 
-Sigue operativa en `http://127.0.0.1:8000/biblio_app/` con CRUD completo
-(`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) para las 11 entidades:
-`roles`, `proveedores`, `clientes`, `usuarios`, `categorias`, `bodegas`, `productos`,
-`inventario`, `tipos-movimiento`, `movimientos` y `auditoria`.
+- API: `http://127.0.0.1:8000/biblio_app/` (productos, inventario, movimientos, usuarios, etc.), con CRUD completo.
+- **Swagger:** `http://127.0.0.1:8000/swagger/`
+- **ReDoc:** `http://127.0.0.1:8000/redoc/`
+- La documentación se genera con `drf-yasg` y es pública; para probar operaciones desde Swagger hay que iniciar sesión en `/login/`.
 
 ## Instalación y ejecución
 
-1. Clonar el repositorio y ubicarse en la carpeta del proyecto:
+1. Clonar el repositorio y crear el ambiente virtual:
    ```
    git clone <url-del-repositorio>
    cd <carpeta-del-proyecto>
-   ```
-2. Crear y activar el ambiente virtual:
-   ```
    python -m venv .venv
    .venv\Scripts\Activate.ps1
-   ```
-3. Instalar las dependencias:
-   ```
    pip install -r requirements.txt
    ```
-4. Crear la base de datos en MySQL ejecutando en orden los scripts de `sql/`:
-   `01_crear_base_datos.sql`, `02_crear_usuario.sql` y `03_asignar_permisos.sql`.
-5. Variables de entorno: el archivo `.env` contiene `SECRET_KEY`, `DEBUG` y los datos de
-   conexión (`NAME`, `HOST`, `PORT`, `USER`, `PASSWORD`). Deben coincidir con los scripts SQL.
-6. Generar y aplicar las migraciones:
+2. Crear la base de datos en MySQL ejecutando en orden los scripts de `sql/`.
+3. Variables de entorno: copiar `.env.example` como `.env` y completar `SECRET_KEY` y las credenciales
+   (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`). Deben coincidir con los scripts SQL.
+4. Aplicar las migraciones y crear el administrador:
    ```
-   python manage.py makemigrations
    python manage.py migrate
+   python manage.py createsuperuser
    ```
-7. Levantar el servidor:
-   ```
-   python manage.py runserver
-   ```
-8. Abrir `http://127.0.0.1:8000/` (bienvenida), el menú superior para navegar el CRUD, o
-   `http://127.0.0.1:8000/biblio_app/` para la API.
+5. Levantar el servidor con `python manage.py runserver` e iniciar sesión en `http://127.0.0.1:8000/login/`.
+6. Con el administrador crear los grupos (*Grupos y Permisos*) y los usuarios (*Usuarios*), asignando cada usuario a su grupo.
 
-## Notas técnicas
+## Seguridad
 
-- `SECRET_KEY`, `DEBUG` y las credenciales de la base de datos se leen con `python-decouple`
-  desde `.env`; no están escritas en `settings.py`.
-- `DATABASES` apunta a MySQL (`django.db.backends.mysql`).
-- Los archivos estáticos (Bootstrap, jQuery, DataTables) se sirven desde la carpeta `static/`
-  mediante `STATICFILES_DIRS`; con `DEBUG=True` el servidor de desarrollo los entrega automáticamente.
-- Las contraseñas de `Usuario` nunca se almacenan en texto plano: el modelo las encripta al guardar.
+- `SECRET_KEY`, `DEBUG` y las credenciales de la base de datos se leen con `python-decouple` desde `.env`.
+  No están escritas en `settings.py` y el archivo `.env` está en `.gitignore`.
+- Las contraseñas se guardan encriptadas (`set_password`) y se validan con `AUTH_PASSWORD_VALIDATORS`.
+  La API nunca devuelve la contraseña ni expone permisos de superusuario.

@@ -28,8 +28,12 @@
                 <p class="card-text">{% if object.habilitado %}Sí{% else %}No{% endif %}</p>
             </div>
             <div class="card-footer text-body-secondary d-flex gap-2">
+                {% if perms.biblio_app.change_tipomovimiento %}
                 <a href="{% url 'modificar_tipo_movimiento' object.id %}" class="btn btn-secondary">Editar</a>
+                {% endif %}
+                {% if perms.biblio_app.delete_tipomovimiento %}
                 <a href="{% url 'eliminar_tipo_movimiento' object.id %}" class="btn btn-danger">Eliminar</a>
+                {% endif %}
                 <a href="{% url 'listado_tipos_movimiento' %}" class="btn btn-primary">Volver al listado</a>
             </div>
         </div>

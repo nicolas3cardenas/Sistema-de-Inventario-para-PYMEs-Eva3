@@ -40,7 +40,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'biblio_app'
+    'biblio_app',
+    'drf_yasg'
 ]
 
 MIDDLEWARE = [
@@ -79,11 +80,11 @@ WSGI_APPLICATION = 'core.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': config('NAME'),
-        'HOST': config('HOST'),
-        'PORT': config('PORT'),
-        'USER': config('USER'),
-        'PASSWORD': config('PASSWORD'),
+        'NAME': config('DB_NAME'),
+        'HOST': config('DB_HOST'),
+        'PORT': config('DB_PORT'),
+        'USER': config('DB_USER'),
+        'PASSWORD': config('DB_PASSWORD'),
     }
 }
 
@@ -136,4 +137,39 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+# ---------------------------------------------------------------- Autenticación
+# Usuario personalizado (extiende AbstractUser): es quien inicia sesión en el sistema
+AUTH_USER_MODEL = 'biblio_app.Usuario'
+
+# Si no se ha iniciado sesión, LoginRequiredMixin redirige a esta URL
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
+# ---------------------------------------------------------------- Sesiones
+# La sesión expira después de 1 hora
+SESSION_COOKIE_AGE = 3600
+# La sesión expira al cerrar el navegador
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+# Se usa la base de datos para guardar las sesiones
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+
+# ---------------------------------------------------------------- Django REST Framework
+# La API usa la sesión de Django para autenticar y exige los permisos del modelo
+# (add, change, delete) que tenga asignados el usuario, igual que el CRUD web.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.DjangoModelPermissions',
+    ],
+}
+
+# ---------------------------------------------------------------- Documentación (drf-yasg)
+SWAGGER_SETTINGS = {
+    'USE_SESSION_AUTH': True,
+    'LOGIN_URL': 'login',
 }

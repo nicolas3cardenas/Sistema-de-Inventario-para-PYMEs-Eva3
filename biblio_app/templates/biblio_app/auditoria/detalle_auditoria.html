@@ -34,8 +34,12 @@
                 <p class="card-text">{% if object.detalle != None and object.detalle != '' %}{{ object.detalle }}{% else %}--{% endif %}</p>
             </div>
             <div class="card-footer text-body-secondary d-flex gap-2">
+                {% if perms.biblio_app.change_auditoria %}
                 <a href="{% url 'modificar_auditoria' object.id %}" class="btn btn-secondary">Editar</a>
+                {% endif %}
+                {% if perms.biblio_app.delete_auditoria %}
                 <a href="{% url 'eliminar_auditoria' object.id %}" class="btn btn-danger">Eliminar</a>
+                {% endif %}
                 <a href="{% url 'listado_auditorias' %}" class="btn btn-primary">Volver al listado</a>
             </div>
         </div>

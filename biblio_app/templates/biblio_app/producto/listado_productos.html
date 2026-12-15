@@ -13,7 +13,9 @@
 
 <h3>Listado de Productos</h3>
 <br>
+{% if perms.biblio_app.add_producto %}
 <a href="{% url 'crear_producto' %}" type="button" class="btn btn-primary">Agregar Producto</a>
+{% endif %}
 <br>
 <br>
 
@@ -43,9 +45,15 @@
             <td>{% if producto.habilitado %}Sí{% else %}No{% endif %}</td>
             <td>
                 <div class="d-flex gap-1">
+                    {% if perms.biblio_app.view_producto %}
                     <a href="{% url 'detalle_producto' producto.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.biblio_app.change_producto %}
                     <a href="{% url 'modificar_producto' producto.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.biblio_app.delete_producto %}
                     <a href="{% url 'eliminar_producto' producto.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

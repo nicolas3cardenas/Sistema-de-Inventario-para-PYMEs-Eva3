@@ -1,37 +1,13 @@
 from django import forms
+from django.db.models import Q
+from django.contrib.auth import password_validation
+from django.contrib.auth.models import Group, Permission
 from . import models as mod
 
 # Atributos HTML reutilizados en los widgets (clases de Bootstrap)
 clase_control = 'form-control'
 clase_select = 'form-select'
 clase_check = 'form-check-input'
-
-class RolForm(forms.ModelForm):
-    class Meta:
-        model = mod.Rol
-        fields = [
-            'nombre',
-            'descripcion',
-            'habilitado']
-        widgets = {
-            'nombre': forms.TextInput(
-                attrs={
-                    'class':clase_control,
-                    'placeholder':'Nombre del rol...',
-                    'type':'text'
-                }
-            ),
-            'descripcion': forms.Textarea(
-                attrs={
-                    'class':clase_control,
-                    'placeholder':'Descripción del rol...',
-                    'rows':'3'
-                }
-            ),
-            'habilitado': forms.CheckboxInput(
-                attrs={'class':clase_check}
-            )
-        }
 
 class ProveedorForm(forms.ModelForm):
     class Meta:
@@ -134,23 +110,63 @@ class ClienteForm(forms.ModelForm):
         }
 
 class UsuarioForm(forms.ModelForm):
+    # La contraseña no es un campo del modelo que se guarde tal cual: se encripta con set_password()
+    password = forms.CharField(
+        label='Contraseña',
+        required=False,
+        widget=forms.PasswordInput(
+            attrs={
+                'class':clase_control,
+                'placeholder':'Contraseña...'
+            }
+        )
+    )
+    # Los perfiles de acceso son los Grupos de Django
+    groups = forms.ModelMultipleChoiceField(
+        label='Grupos',
+        queryset=Group.objects.all(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={'class':clase_check})
+    )
+
     class Meta:
         model = mod.Usuario
         fields = [
-            'nombre',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
             'rut',
-            'correo',
             'telefono',
-            'contrasenia',
-            'rol',
             'proveedor',
-            'habilitado']
+            'groups',
+            'is_active']
         widgets = {
-            'nombre': forms.TextInput(
+            'username': forms.TextInput(
                 attrs={
                     'class':clase_control,
-                    'placeholder':'Nombre completo...',
+                    'placeholder':'Nombre de usuario...',
                     'type':'text'
+                }
+            ),
+            'first_name': forms.TextInput(
+                attrs={
+                    'class':clase_control,
+                    'placeholder':'Nombres...',
+                    'type':'text'
+                }
+            ),
+            'last_name': forms.TextInput(
+                attrs={
+                    'class':clase_control,
+                    'placeholder':'Apellidos...',
+                    'type':'text'
+                }
+            ),
+            'email': forms.EmailInput(
+                attrs={
+                    'class':clase_control,
+                    'placeholder':'correo@empresa.cl'
                 }
             ),
             'rut': forms.TextInput(
@@ -160,12 +176,6 @@ class UsuarioForm(forms.ModelForm):
                     'type':'text'
                 }
             ),
-            'correo': forms.EmailInput(
-                attrs={
-                    'class':clase_control,
-                    'placeholder':'correo@empresa.cl'
-                }
-            ),
             'telefono': forms.TextInput(
                 attrs={
                     'class':clase_control,
@@ -173,35 +183,44 @@ class UsuarioForm(forms.ModelForm):
                     'type':'tel'
                 }
             ),
-            'contrasenia': forms.PasswordInput(
-                attrs={
-                    'class':clase_control,
-                    'placeholder':'Contraseña...'
-                }
-            ),
-            'rol': forms.Select(
-                attrs={'class':clase_select}
-            ),
             'proveedor': forms.Select(
                 attrs={'class':clase_select}
             ),
-            'habilitado': forms.CheckboxInput(
+            'is_active': forms.CheckboxInput(
                 attrs={'class':clase_check}
             )
+        }
+        labels = {
+            'username': 'Nombre de usuario',
+            'first_name': 'Nombres',
+            'last_name': 'Apellidos',
+            'email': 'Correo',
+            'is_active': 'Activo'
         }
 
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         # Al crear, la contraseña es obligatoria. Al editar, dejarla en blanco mantiene la actual.
-        self.fields['contrasenia'].required = not self.instance.pk
+        self.fields['password'].required = not self.instance.pk
         if self.instance.pk:
-            self.fields['contrasenia'].widget.attrs['placeholder'] = 'Dejar en blanco para mantener la actual'
+            self.fields['password'].widget.attrs['placeholder'] = 'Dejar en blanco para mantener la actual'
 
-    def clean_contrasenia(self):
-        contrasenia = self.cleaned_data.get('contrasenia')
-        if not contrasenia and self.instance.pk:
-            return self.instance.contrasenia
-        return contrasenia
+    def clean_password(self):
+        password = self.cleaned_data.get('password')
+        if password:
+            # Aplica las reglas de AUTH_PASSWORD_VALIDATORS definidas en settings.py
+            password_validation.validate_password(password,self.instance)
+        return password
+
+    def save(self,commit=True):
+        usuario = super().save(commit=False)
+        password = self.cleaned_data.get('password')
+        if password:
+            usuario.set_password(password)
+        if commit:
+            usuario.save()
+            self.save_m2m()
+        return usuario
 
 class CategoriaForm(forms.ModelForm):
     class Meta:
@@ -465,3 +484,48 @@ class AuditoriaForm(forms.ModelForm):
                 }
             )
         }
+
+class FormularioGrupo(forms.ModelForm):
+    # Solo se ofrecen los permisos de la aplicación y los de gestión de grupos
+    permissions = forms.ModelMultipleChoiceField(
+        label='Permisos',
+        queryset=Permission.objects.filter(
+            Q(content_type__app_label='biblio_app') |
+            Q(content_type__app_label='auth',content_type__model='group')
+        ).select_related('content_type').order_by('content_type__app_label','codename'),
+        widget=forms.CheckboxSelectMultiple(attrs={'class':clase_check}),
+        required=False
+    )
+    # Los usuarios se relacionan con el grupo por la relación inversa user_set,
+    # por eso se agregan como un campo propio del formulario
+    usuarios = forms.ModelMultipleChoiceField(
+        label='Usuarios',
+        queryset=mod.Usuario.objects.all(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={'class':clase_check})
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name','permissions']
+        widgets = {
+            'name': forms.TextInput(
+                attrs={
+                    'class':clase_control,
+                    'placeholder':'Nombre del grupo...',
+                    'type':'text'
+                }
+            )
+        }
+        labels = {'name': 'Nombre del grupo'}
+
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        if self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def save(self,commit=True):
+        grupo = super().save(commit=commit)
+        if commit:
+            grupo.user_set.set(self.cleaned_data['usuarios'])
+        return grupo

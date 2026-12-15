@@ -2,31 +2,32 @@
 {% load static %}
 
 {% block titulo %}
-<title>Eliminar Rol</title>
+<title>Eliminar Grupo</title>
 {% endblock %}
 
 {% block contenido %}
 
-<h3>Eliminar Rol</h3>
+<h3>Eliminar Grupo</h3>
 <br>
 
 <div class="row">
     <div class="col">
         <div class="card h-100">
             <div class="card-header">
-                {{ object }}
+                {{ object.name }}
             </div>
             <div class="card-body">
-                <h5 class="card-title">¿Está seguro de eliminar el rol: {{ object }}?</h5>
+                <h5 class="card-title">¿Está seguro de eliminar el grupo: {{ object.name }}?</h5>
+                <p class="card-text">Los usuarios del grupo perderán los permisos que este les otorgaba.</p>
 
                 <form method="post">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger">SI, eliminar</button>
-                    <a href="{% url 'listado_roles' %}" class="btn btn-secondary">Cancelar</a>
+                    <a href="{% url 'listado_grupos' %}" class="btn btn-secondary">Cancelar</a>
                 </form>
             </div>
             <div class="card-footer text-body-secondary">
-                Rol
+                Grupo
             </div>
         </div>
     </div>

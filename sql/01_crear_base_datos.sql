@@ -1,5 +1,4 @@
--- Evaluación N.° 2 - Backend
--- Script 1: Crear la base de datos del proyecto Sistema de Inventario para PYMEs
+-- Script 1: Crear la base de datos del proyecto Sistema de Inventario para PYMEs (StockPYME)
 
 CREATE DATABASE IF NOT EXISTS stockpyme_db
     CHARACTER SET utf8mb4

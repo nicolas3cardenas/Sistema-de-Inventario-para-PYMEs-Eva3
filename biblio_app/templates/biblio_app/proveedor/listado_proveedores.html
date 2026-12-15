@@ -13,7 +13,9 @@
 
 <h3>Listado de Proveedores</h3>
 <br>
+{% if perms.biblio_app.add_proveedor %}
 <a href="{% url 'crear_proveedor' %}" type="button" class="btn btn-primary">Agregar Proveedor</a>
+{% endif %}
 <br>
 <br>
 
@@ -41,9 +43,15 @@
             <td>{% if proveedor.habilitado %}Sí{% else %}No{% endif %}</td>
             <td>
                 <div class="d-flex gap-1">
+                    {% if perms.biblio_app.view_proveedor %}
                     <a href="{% url 'detalle_proveedor' proveedor.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.biblio_app.change_proveedor %}
                     <a href="{% url 'modificar_proveedor' proveedor.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.biblio_app.delete_proveedor %}
                     <a href="{% url 'eliminar_proveedor' proveedor.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
                 </div>
             </td>
         </tr>

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}
+<title>Listado de Grupos</title>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/biblio_app/tablas.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+
+<h3>Grupos de Usuarios del Sistema</h3>
+<br>
+{% if perms.auth.add_group %}
+<a href="{% url 'crear_grupo' %}" type="button" class="btn btn-primary">Agregar Grupo</a>
+{% endif %}
+<br>
+<br>
+
+<table id="grupos" class="table table-hover dt-left tabla-datos">
+    <thead>
+        <th>ID</th>
+        <th>Grupo</th>
+        <th>Usuarios</th>
+        <th>Permisos</th>
+        <th>Acciones</th>
+    </thead>
+
+    <tbody>
+        {% for grupo in object_list %}
+        <tr>
+            <td>{{ grupo.id }}</td>
+            <td>{{ grupo.name }}</td>
+            <td>{{ grupo.user_set.count }}</td>
+            <td>{{ grupo.permissions.count }}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    {% if perms.auth.view_group %}
+                    <a href="{% url 'detalle_grupo' grupo.id %}" class="btn btn-info btn-sm">Detalle</a>
+                    {% endif %}
+                    {% if perms.auth.change_group %}
+                    <a href="{% url 'actualizar_grupo' grupo.id %}" class="btn btn-secondary btn-sm">Editar</a>
+                    {% endif %}
+                    {% if perms.auth.delete_group %}
+                    <a href="{% url 'eliminar_grupo' grupo.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

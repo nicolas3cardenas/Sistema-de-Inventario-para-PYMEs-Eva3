@@ -22,24 +22,25 @@
         y mantén un historial completo para efectos de auditoría.
     </p>
 
-    <div class="d-flex justify-content-center gap-2 flex-wrap">
-        <a href="{% url 'listado_productos' %}" class="btn btn-primary">
-            Explorar productos
-        </a>
-
-        <a href="{% url 'listado_inventarios' %}" class="btn btn-secondary">
-            Ver inventario
-        </a>
-
-        <a href="{% url 'api-root' %}" class="btn btn-info">
-            API REST
-        </a>
+    {% if request.user.is_authenticated %}
+    <div class="alert alert-success d-inline-block">
+        {{ mensaje_bienvenida }}
+        <span class="ms-2 text-body-secondary">Visitas a esta página en la sesión: {{ visitas }}</span>
     </div>
+    {% else %}
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{% url 'login' %}" class="btn btn-primary">Iniciar sesión</a>
+        <a href="{% url 'swagger' %}" class="btn btn-info">Documentación API</a>
+    </div>
+    <p class="text-body-secondary mt-3">Inicie sesión para acceder a las funcionalidades del sistema.</p>
+    {% endif %}
 </div>
 
-<!-- Características -->
+{% if request.user.is_authenticated %}
+<!-- Accesos rápidos, solo los que el usuario tiene permiso de consultar -->
 <div class="row row-cols-1 row-cols-md-3 g-4 pb-5">
 
+    {% if perms.biblio_app.view_producto %}
     <div class="col">
         <div class="card h-100 text-center">
             <div class="card-body">
@@ -50,7 +51,9 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
+    {% if perms.biblio_app.view_inventario %}
     <div class="col">
         <div class="card h-100 text-center">
             <div class="card-body">
@@ -61,7 +64,9 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
+    {% if perms.biblio_app.view_movimientoinventario %}
     <div class="col">
         <div class="card h-100 text-center">
             <div class="card-body">
@@ -72,6 +77,21 @@
             </div>
         </div>
     </div>
+    {% endif %}
+
+    {% if perms.auth.view_group %}
+    <div class="col">
+        <div class="card h-100 text-center">
+            <div class="card-body">
+                <div class="display-6">🛡️</div>
+                <h5 class="card-title">Grupos y Permisos</h5>
+                <p class="card-text">Administra los perfiles de acceso al sistema.</p>
+                <a href="{% url 'listado_grupos' %}" class="btn btn-outline-primary btn-sm">Ir a grupos</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
 </div>
+{% endif %}
 {% endblock %}
